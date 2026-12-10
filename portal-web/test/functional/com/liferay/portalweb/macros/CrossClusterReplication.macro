@@ -51,19 +51,29 @@ definition {
 		var elasticsearchHostname = "localhost";
 
 		if (${portalCluster} == "true") {
-			FormFields.editRepeatableTextMultiline(
-				fieldName = "ccrLocalClusterConnectionConfigurations",
-				fieldValue = "${elasticsearchHostname}:8080,localcluster",
-				repeatableFieldNumber = 1);
+			var localClusterHostPorts = "${elasticsearchHostname}:8080,${elasticsearchHostname}:9080,localhost.localdomain:8080,localhost.localdomain:9080,localhost4:8080,localhost4:9080,localhost4.localdomain4:8080,localhost4.localdomain4:9080,127.0.0.1:8080,127.0.0.1:9080";
+			var rowNumber = 0;
 
-			FormFields.addRepeatableField(
-				fieldName = "Local Cluster Configurations",
-				repeatableFieldNumber = 1);
+			for (var localClusterHostPort : list ${localClusterHostPorts}) {
+				var rowNumber = ${rowNumber} + 1;
 
-			FormFields.editRepeatableTextMultiline(
-				fieldName = "ccrLocalClusterConnectionConfigurations",
-				fieldValue = "${elasticsearchHostname}:9080,localcluster",
-				repeatableFieldNumber = 2);
+				if (${rowNumber} != 1) {
+					FormFields.addRepeatableField(
+						fieldName = "Local Cluster Configurations",
+						repeatableFieldNumber = 1);
+				}
+			}
+
+			var rowNumber = 0;
+
+			for (var localClusterHostPort : list ${localClusterHostPorts}) {
+				var rowNumber = ${rowNumber} + 1;
+
+				FormFields.editRepeatableTextMultiline(
+					fieldName = "ccrLocalClusterConnectionConfigurations",
+					fieldValue = "${localClusterHostPort},localcluster",
+					repeatableFieldNumber = ${rowNumber});
+			}
 		}
 		else {
 			FormFields.editTextMultiline(
