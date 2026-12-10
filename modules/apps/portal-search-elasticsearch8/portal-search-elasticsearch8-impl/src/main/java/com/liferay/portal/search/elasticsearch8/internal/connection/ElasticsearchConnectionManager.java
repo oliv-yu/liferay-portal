@@ -24,6 +24,7 @@ import com.liferay.portal.search.elasticsearch8.internal.configuration.Elasticse
 import com.liferay.portal.search.elasticsearch8.internal.configuration.ElasticsearchConfigurationWrapper;
 import com.liferay.portal.search.elasticsearch8.internal.connection.constants.ConnectionConstants;
 
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 
 import java.util.ArrayList;
@@ -258,8 +259,28 @@ public class ElasticsearchConnectionManager
 			portalInetSocketAddress.getHostName() + StringPool.COLON +
 				portalInetSocketAddress.getPort();
 
-		return localClusterConnectionConfigurations.get(
-			localClusterNodeHostName);
+		String localClusterConnectionId =
+			localClusterConnectionConfigurations.get(localClusterNodeHostName);
+
+		if (_log.isInfoEnabled()) {
+			InetAddress inetAddress = portalInetSocketAddress.getAddress();
+
+			String message = StringBundler.concat(
+				"LPD-82798 Local cluster lookup key: ",
+				localClusterNodeHostName, ", configured keys: ",
+				localClusterConnectionConfigurations.keySet(),
+				", matched connection ID: ", localClusterConnectionId,
+				", portal address: ", inetAddress, ", canonical host name: ",
+				inetAddress.getCanonicalHostName());
+
+			if (!message.equals(_lastLocalClusterLookupMessage)) {
+				_lastLocalClusterLookupMessage = message;
+
+				_log.info(message);
+			}
+		}
+
+		return localClusterConnectionId;
 	}
 
 	@Override
@@ -485,6 +506,7 @@ public class ElasticsearchConnectionManager
 
 	private final Map<String, Supplier<ElasticsearchConnection>>
 		_elasticsearchConnectionSuppliers = new ConcurrentHashMap<>();
+	private volatile String _lastLocalClusterLookupMessage;
 	private volatile InetSocketAddress _portalInetSocketAddress;
 	private ServiceRegistration<?> _serviceRegistration;
 
